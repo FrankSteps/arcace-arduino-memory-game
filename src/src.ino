@@ -1,13 +1,13 @@
 /*
     ======================== Projeto Arc Ace =========================
 
-  Projeto desenvolvido para o laboratório Física na Escola (FnE), do Departamento de Física (DFI) da Universidade Federal de Sergipe (UFS).
+  Projeto desenvolvido para o laboratório Física na Escola (FnEsc), do Departamento de Física (DFI) da Universidade Federal de Sergipe (UFS).
 
   Desenvolvedor:
     Francisco Passos — Frank Steps
 
   Data de refatoração: 
-    19/09/2026
+    30/11/2026
 
   Supervisão: 
     Edvaldo Alves
@@ -39,7 +39,7 @@
   ========================= APPLE JUICE ===========================
 
   Para reduzir a quantidade de pinos digitais e analógicos utilizados pelo Arduino Uno, foi utilizada a placa Apple Juice, desenvolvida
-  por Francisco Passos - Frank Steps (sob a supervisão de Edvaldo Alves) para FnE.
+  por Francisco Passos - Frank Steps junto aos alunos Arthur Grazzia e Renato Veloso (sob a supervisão de Edvaldo Alves) para o FnEsc.
 
   Repositório da documentação do projeto e do simulador da Apple Juice:
   https://github.com/FrankSteps/apple-juice-learning-board-simulator
@@ -78,15 +78,35 @@ const int stop_button = 9;
 const int applejuice_clock = 10;
 const int applejuice_reset = 11;
 
-  
+// tempo para ser realizada a jogada
+const unsigned long move_time = 1000;
+
+
 // **************** Variáveis globais do software **************** //
 
-// array -> coração do projeto (é uma lista de variáveis de um único tipo) Neste projeto é conveniente o uso de inteiros (int)
+// array -> coração do projeto (é uma lista de variáveis de um único tipo). Neste projeto é conveniente o uso de inteiros (int)
 int sequence[32] = {};
-int leds[4] = { blue, red, green, yellow };
-int tones[4] = { 262, 294, 330, 349 };
 
-String dirJoyStick[4] = {"RIGHT", "LEFT", "DOWN", "UP"};
+int leds[4] = { 
+  yellow, 
+  red, 
+  green, 
+  blue 
+};
+
+int tones[4] = { 
+  294, 
+  262, 
+  330, 
+  349
+};
+
+String dirJoyStick[4] = {
+  "DOWN", 
+  "UP", 
+  "LEFT", 
+  "RIGHT"
+};
 
 // indicando que o jogo começa no round 0
 int Round = 0;
@@ -189,14 +209,13 @@ bool validMoveDetected(){
 int dirJoyID(){
   if(!validMoveDetected()) return -1;      // inválido 
 
-  if(xJoyValue < 512 - zonaPer) return 0;  // blue     - direita
-  if(xJoyValue > 512 + zonaPer) return 1;  // red      - esquerda
-  if(yJoyValue < 512 - zonaPer) return 2;  // green    - baixo
-  if(yJoyValue > 512 + zonaPer) return 3;  // yellow   - cima
+  if(xJoyValue < 512 - zonaPer) return 1;  // blue     - direita
+  if(xJoyValue > 512 + zonaPer) return 0;  // red      - cima
+  if(yJoyValue < 512 - zonaPer) return 3;  // green    - esquerda
+  if(yJoyValue > 512 + zonaPer) return 2;  // yellow   - baixo
 
   return -1; 
 }
-
 
 // (quantas vezes vai piscar, por quanto tempo os leds irão ficar naquele estado (aceso ou apagado)
 void led_start_lose(int tBlink, int ledTime) {
@@ -246,18 +265,21 @@ void reprSequence() {
 // função responsável por verificar o desempenho do player
 // move_made = jogada efetuada/feita
 void waitPlayer() {
-  int direction = 0;
 
-  // Loop que aguarda e confere cada jogada em relação à sequência
+  int direction = -1;
+
   for (int i = 0; i < Round; i++) {
-    bool move_made = false; 
-    
-    while (!move_made) {
-      // caso o jogador desista da partida, o jogo acaba da mesma forma como se o jogador tivesse errado a sequência 
+
+    bool move_made = false;
+
+    // Marca o início do tempo de resposta
+    unsigned long start = millis();
+
+    while (!move_made && millis() - start < move_time) {
+
+      // Verifica se o jogador deseja desistir
       if (digitalRead(stop_button) == LOW) {
         stop_game = true;
-        move_made = true; 
-        applyReset();
         break;
       }
 
@@ -266,12 +288,12 @@ void waitPlayer() {
 
       direction = dirJoyID();
 
-      // Se alguma direção válida foi detectada
       if (direction != -1) {
 
-        // feedback visual e sonoro
+        // Feedback visual e sonoro
         digitalWrite(leds[direction], HIGH);
         tone(buzzer, tones[direction]);
+
         delay(300);
 
         digitalWrite(leds[direction], LOW);
@@ -279,29 +301,32 @@ void waitPlayer() {
 
         move_made = true;
 
-
-        // aguarda o joystick voltar para o centro
+        // Aguarda o joystick voltar ao centro
         while (validMoveDetected()) {
+
           xJoyValue = analogRead(xJoyPin);
           yJoyValue = analogRead(yJoyPin);
+
           delay(10);
         }
-
-        delay(300);
       }
     }
 
-    // Verificação da jogada
-    if ((sequence[i] != direction) || stop_game == true) {
-      
+    // Verifica se o jogador errou ou perdeu o tempo
+    if (!move_made || direction != sequence[i] || stop_game) {
+
       led_start_lose(3, 700);
+
       gameOver = true;
       continue_game = false;
       stop_game = false;
+
       applyReset();
+
       break;
     }
-    
+
+    // Registra a pontuação
     applyClock();
   }
 }
