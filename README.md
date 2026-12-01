@@ -6,7 +6,7 @@ Um jogo de memória eletrônico desenvolvido com **Arduino Nano** e **joystick**
 
 O jogador deve memorizar e reproduzir uma sequência de quatro direções indicada pelos **LEDs** e pelo **buzzer**. A cada rodada, uma nova direção é adicionada à sequência, aumentando progressivamente a dificuldade.
 
-![prototipo do arc ace](assets/projeto/prototipo.jpeg)
+![prototipo do arc ace](assets/projeto/projeto.gif)
 
 ## Funcionamento
 
@@ -93,11 +93,12 @@ Mais informações sobre a Apple Juice e seu simulador:
 
 O projeto utiliza:
 
-* 1x Arduino Nano
+* 1x Arduino Uno
 * 1x Placa Apple Juice
 * 1x Joystick analógico
-* 12x LEDs do tipo fosco para os paineis de direção (3 para cada cor)
-* Resistores para cada LED
+* 10x para cada cor de led LEDs do tipo fosco (letreiro)
+* 4x para cada cor de LEDs do tipo alto brilho (painel das posições/coordenadas) 
+* Resistores de 220Ohms para cada LED
 * 1x alto falante de ~3 polegadas
 * 2x botões do tipo Sanwa
 * 2x Display de sete segmentos 
@@ -143,10 +144,12 @@ arcace-arduino-memory-game/
 │   │   ├── arcace-banner-1000x.png
 │   │   ├── arcace-banner.png
 │   │   └── arcace-logo.bmp
-│   ├── modelo-3d
-│   │   └── modelo-3d.jpeg
-│   └── projeto
-│       └── prototipo.jpeg
+│   ├── projeto
+│   │   ├── modelo-3d.jpeg
+│   │   ├── projeto.gif
+│   │   └── prototipo.jpeg
+│   └── sla
+│       └── chero.png
 ├── src
 │   └── src.ino
 ├── tests
@@ -161,6 +164,10 @@ arcace-arduino-memory-game/
 ### Apple Juice
 
 Repositório da Apple Juice e seu simulador: [acesse clicando aqui](https://github.com/FrankSteps/apple-juice-learning-board-simulator)
+
+## Importante
+
+A integração do Apple Juice ao projeto ainda está em desenvolvimento. Logo logo o mesmo será integrado ao Arc ace.
 
 ## Licença
 
